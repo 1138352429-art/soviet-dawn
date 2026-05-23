@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOVIET DAWN · 废墟黎明 | 废弃酒店工业派对</title>
+<style>
+/* ============================================
+   全局变量 & 基础重置
+   ============================================ */
+:root {
+  --bg-deep: #0a0a0a;
+  --bg-card: #111118;
+  --bg-card-alt: #16161f;
+  --neon-purple: #c44dff;
+  --neon-purple2: #a855f7;
+  --electric-green: #39ff14;
+  --acid-pink: #ff2d95;
+  --metal: #2a2a3a;
+  --metal-light: #3a3a50;
+  --text-primary: #e0e0e0;
+  --text-secondary: #8a8aa0;
+  --danger: #ff3333;
+  --warning: #ffaa00;
+  --success: #39ff14;
+  --glow-purple: 0 0 20px rgba(196,77,255,0.5), 0 0 60px rgba(196,77,255,0.2);
+  --glow-green: 0 0 15px rgba(57,255,20,0.5), 0 0 40px rgba(57,255,20,0.2);
+  --glow-pink: 0 0 15px rgba(255,45,149,0.5), 0 0 40px rgba(255,45,149,0.2);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Courier New', 'Source Code Pro', 'Menlo', 'Consolas', monospace;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ============================================
+   Canvas 粒子背景
+   ============================================ */
+#particle-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+/* ============================================
+   扫描线叠加层
+   ============================================ */
+.scanlines {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  z-index: 1; pointer-events: none;
+}
+
+/* ============================================
+   主容器
+   ============================================ */
+.app-container {
+  position: relative; z-index: 2;
+  max-width: 900px; margin: 0 auto; padding: 0 20px;
+}
+
+/* ============================================
+   导航栏
+   ============================================ */
+.nav-bar {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; padding: 20px 0 30px;
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,10,0.85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(196,77,255,0.2);
+}
+.nav-btn {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--metal-light);
+  padding: 10px 22px; font-size: 14px; cursor: pointer;
+  font-family: inherit; text-transform: uppercase; letter-spacing: 2px;
+  border-radius: 2px; transition: all 0.3s ease;
+  position: relative; overflow: hidden;
+}
+.nav-btn:hover {
+  color: var(--neon-purple);
+  border-color: var(--neon-purple);
+  box-shadow: var(--glow-purple); text-shadow: 0 0 8px var(--neon-purple);
+}
+.nav-btn.active {
+  background: rgba(196,77,255,0.12);
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+  box-shadow: var(--glow-purple);
+}
+
+/* ============================================
+   页面区块
+   ============================================ */
+.page-section { display: none; animation: fadeSlideIn 0.4s ease; }
+.page-section.active { display: block; }
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   Glitch 文字效果
+   ============================================ */
+.glitch {
+  position: relative;
+  color: var(--neon-purple);
+  text-shadow: var(--glow-purple);
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  color: var(--neon-purple);
+  overflow: hidden;
+  clip: rect(0, 900px, 0, 0);
+}
+.glitch::before {
+  left: 2px;
+  text-shadow: -2px 0 var(--acid-pink);
+  animation: glitch-before 2s infinite linear alternate-reverse;
+}
+.glitch::after {
+  left: -2px;
+  text-shadow: 2px 0 var(--electric-green);
+  animation: glitch-after 3s infinite linear alternate-reverse;
+}
+@keyframes glitch-before {
+  0%   { clip: rect(20px, 9999px, 51px, 0); }
+  5%   { clip: rect(12px, 9999px, 87px, 0); }
+  10%  { clip: rect(45px, 9999px, 33px, 0); }
+  15%  { clip: rect(78px, 9999px, 11px, 0); }
+  20%  { clip: rect(5px, 9999px, 63px, 0); }
+  25%  { clip: rect(67px, 9999px, 42px, 0); }
+  30%  { clip: rect(91px, 9999px, 15px, 0); }
+  35%  { clip: rect(28px, 9999px, 72px, 0); }
+  40%  { clip: rect(53px, 9999px, 39px, 0); }
+  45%  { clip: rect(8px, 9999px, 92px, 0); }
+  50%  { clip: rect(36px, 9999px, 58px, 0); }
+  55%  { clip: rect(71px, 9999px, 22px, 0); }
+  60%  { clip: rect(40px, 9999px, 49px, 0); }
+  65%  { clip: rect(16px, 9999px, 77px, 0); }
+  70%  { clip: rect(83px, 9999px, 19px, 0); }
+  75%  { clip: rect(60px, 9999px, 35px, 0); }
+  80%  { clip: rect(25px, 9999px, 68px, 0); }
+  85%  { clip: rect(47px, 9999px, 55px, 0); }
+  90%  { clip: rect(3px, 9999px, 82px, 0); }
+  95%  { clip: rect(94px, 9999px, 7px, 0); }
+  100% { clip: rect(31px, 9999px, 45px, 0); }
+}
+@keyframes glitch-after {
+  0%   { clip: rect(88px, 9999px, 13px, 0); }
+  5%   { clip: rect(30px, 9999px, 61px, 0); }
+  10%  { clip: rect(56px, 9999px, 44px, 0); }
+  15%  { clip: rect(9px, 9999px, 73px, 0); }
+  20%  { clip: rect(70px, 9999px, 26px, 0); }
+  25%  { clip: rect(42px, 9999px, 52px, 0); }
+  30%  { clip: rect(14px, 9999px, 85px, 0); }
+  35%  { clip: rect(65px, 9999px, 28px, 0); }
+  40%  { clip: rect(33px, 9999px, 57px, 0); }
+  45%  { clip: rect(80px, 9999px, 18px, 0); }
+  50%  { clip: rect(50px, 9999px, 37px, 0); }
+  55%  { clip: rect(22px, 9999px, 74px, 0); }
+  60%  { clip: rect(95px, 9999px, 6px, 0); }
+  65%  { clip: rect(39px, 9999px, 48px, 0); }
+  70%  { clip: rect(75px, 9999px, 23px, 0); }
+  75%  { clip: rect(17px, 9999px, 64px, 0); }
+  80%  { clip: rect(58px, 9999px, 41px, 0); }
+  85%  { clip: rect(85px, 9999px, 10px, 0); }
+  90%  { clip: rect(44px, 9999px, 54px, 0); }
+  95%  { clip: rect(2px, 9999px, 90px, 0); }
+  100% { clip: rect(68px, 9999px, 30px, 0); }
+}
+
+/* ============================================
+   Hero 区域
+   ============================================ */
+.hero-section {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 75vh; text-align: center;
+  padding: 40px 20px; cursor: pointer; position: relative;
+  border: 1px solid rgba(196,77,255,0.15);
+  background: radial-gradient(ellipse at center, rgba(196,77,255,0.06) 0%, transparent 70%);
+  margin-bottom: 20px;
+}
+.hero-section:hover { border-color: rgba(196,77,255,0.4); box-shadow: var(--glow-purple); }
+.hero-title {
+  font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 900;
+  letter-spacing: 6px; margin-bottom: 16px;
+}
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.6rem); color: var(--electric-green);
+  text-shadow: var(--glow-green); letter-spacing: 4px; margin-bottom: 32px;
+}
+.hero-info {
+  color: var(--text-secondary); font-size: 14px;
+  letter-spacing: 2px; line-height: 2;
+}
+.hero-info span { color: var(--neon-purple); }
+
+/* ============================================
+   进度条
+   ============================================ */
+.progress-wrap { width: 100%; max-width: 500px; margin: 30px auto 0; }
+.progress-label {
+  display: flex; justify-content: space-between; font-size: 13px;
+  color: var(--text-secondary); margin-bottom: 8px; letter-spacing: 1px;
+}
+.progress-bar-outer {
+  width: 100%; height: 12px; background: var(--metal);
+  border-radius: 6px; overflow: hidden; border: 1px solid var(--metal-light);
+}
+.progress-bar-inner {
+  height: 100%; background: linear-gradient(90deg, var(--neon-purple), var(--acid-pink));
+  border-radius: 6px; transition: width 0.5s ease;
+  box-shadow: 0 0 12px var(--neon-purple);
+  width: 0%;
+}
+
+/* ============================================
+   Modal 弹窗
+   ============================================ */
+.modal-overlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+  background: var(--bg-card); border: 1px solid var(--neon-purple);
+  box-shadow: var(--glow-purple), inset 0 0 30px rgba(196,77,255,0.05);
+  max-width: 650px; width: 90%; max-height: 80vh; overflow-y: auto;
+  padding: 30px; border-radius: 4px; position: relative;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 18px;
+  background: none; border: none; color: var(--text-secondary);
+  font-size: 24px; cursor: pointer; transition: color 0.3s;
+}
+.modal-close:hover { color: var(--neon-purple); }
+.modal-content h2 {
+  color: var(--neon-purple); letter-spacing: 2px; margin-bottom: 20px;
+  font-size: 22px; text-shadow: var(--glow-purple);
+}
+.modal-content h3 {
+  color: var(--electric-green); margin: 16px 0 8px; letter-spacing: 1px;
+}
+.modal-content p { color: var(--text-secondary); line-height: 1.8; margin-bottom: 8px; }
+
+/* ============================================
+   卡片 & 表单
+   ============================================ */
+.card {
+  background: var(--bg-card); border: 1px solid var(--metal-light);
+  padding: 28px; border-radius: 4px; margin-bottom: 24px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.card:hover { border-color: rgba(196,77,255,0.3); box-shadow: 0 0 30px rgba(196,77,255,0.08); }
+.card h2 {
+  color: var(--neon-purple); letter-spacing: 3px; font-size: 20px;
+  margin-bottom: 20px; text-shadow: var(--glow-purple);
+}
+
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block; font-size: 13px; color: var(--text-secondary);
+  margin-bottom: 6px; letter-spacing: 1px;
+}
+.form-input {
+  width: 100%; padding: 12px 16px; background: var(--bg-deep);
+  border: 1px solid var(--metal-light); color: var(--text-primary);
+  font-family: inherit; font-size: 14px; border-radius: 2px;
+  outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+}
+.form-input:focus {
+  border-color: var(--neon-purple);
+  box-shadow: 0 0 12px rgba(196,77,255,0.2);
+}
+.form-input:disabled {
+  opacity: 0.5; cursor: not-allowed;
+}
+
+/* ============================================
+   霓虹按钮
+   ============================================ */
+.btn {
+  display: inline-block; padding: 12px 30px; font-family: inherit;
+  font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+  cursor: pointer; border-radius: 2px; transition: all 0.3s ease;
+  text-decoration: none; border: 1px solid transparent;
+}
+.btn-primary {
+  background: rgba(196,77,255,0.12);
+  border-color: var(--neon-purple); color: var(--neon-purple);
+}
+.btn-primary:hover {
+  background: rgba(196,77,255,0.22);
+  box-shadow: var(--glow-purple); text-shadow: 0 0 8px var(--neon-purple);
+}
+.btn-green {
+  background: rgba(57,255,20,0.08);
+  border-color: var(--electric-green); color: var(--electric-green);
+}
+.btn-green:hover {
+  background: rgba(57,255,20,0.18);
+  box-shadow: var(--glow-green); text-shadow: 0 0 6px var(--electric-green);
+}
+.btn-pink {
+  background: rgba(255,45,149,0.08);
+  border-color: var(--acid-pink); color: var(--acid-pink);
+}
+.btn-pink:hover {
+  background: rgba(255,45,149,0.18);
+  box-shadow: var(--glow-pink); text-shadow: 0 0 6px var(--acid-pink);
+}
+.btn-danger {
+  background: rgba(255,51,51,0.08);
+  border-color: var(--danger); color: var(--danger);
+}
+.btn-danger:hover {
+  background: rgba(255,51,51,0.18);
+  box-shadow: 0 0 15px rgba(255,51,51,0.5);
+}
+.btn-sm { padding: 6px 16px; font-size: 12px; letter-spacing: 1px; }
+.btn-block { display: block; width: 100%; text-align: center; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+/* ============================================
+   支付区域
+   ============================================ */
+.amount-display {
+  font-size: 48px; font-weight: 900; text-align: center;
+  color: var(--neon-purple); text-shadow: var(--glow-purple);
+  margin: 20px 0; letter-spacing: 3px;
+}
+.amount-display .currency { font-size: 24px; color: var(--text-secondary); }
+.amount-note { text-align: center; color: var(--text-secondary); font-size: 13px; margin-bottom: 24px; }
+.qr-placeholder {
+  width: 100%; max-width: 300px; margin: 0 auto 20px;
+  height: 300px; border: 2px dashed var(--metal-light);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary); font-size: 13px; letter-spacing: 1px;
+  text-align: center; line-height: 1.8;
+}
+.preview-img {
+  max-width: 300px; max-height: 300px; border: 1px solid var(--neon-purple);
+  box-shadow: var(--glow-purple); margin: 10px auto; display: block;
+}
+
+/* ============================================
+   后台管理表格
+   ============================================ */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+  margin-bottom: 20px;
+}
+th, td {
+  padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--metal-light);
+  white-space: nowrap;
+}
+th {
+  color: var(--neon-purple); letter-spacing: 1px; font-size: 12px;
+  background: rgba(196,77,255,0.06);
+}
+td { color: var(--text-secondary); }
+
+.status-badge {
+  display: inline-block; padding: 3px 10px; font-size: 11px;
+  letter-spacing: 1px; border-radius: 2px;
+}
+.status-pending { background: rgba(255,170,0,0.15); color: var(--warning); border: 1px solid var(--warning); }
+.status-confirmed { background: rgba(57,255,20,0.12); color: var(--electric-green); border: 1px solid var(--electric-green); }
+.status-rejected { background: rgba(255,51,51,0.12); color: var(--danger); border: 1px solid var(--danger); }
+.status-safety { background: rgba(57,255,20,0.12); color: var(--electric-green); border: 1px solid var(--electric-green); }
+
+.stat-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.stat-item {
+  background: var(--bg-card-alt); border: 1px solid var(--metal-light);
+  padding: 20px; text-align: center; border-radius: 4px;
+}
+.stat-value {
+  font-size: 28px; font-weight: 900; color: var(--neon-purple);
+  text-shadow: var(--glow-purple); margin-bottom: 4px;
+}
+.stat-label { font-size: 11px; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase; }
+
+/* ============================================
+   离场列表高亮
+   ============================================ */
+.row-danger td { color: var(--danger) !important; }
+.row-danger { background: rgba(255,51,51,0.06); }
+
+/* ============================================
+   地图占位
+   ============================================ */
+.map-placeholder {
+  width: 100%; height: 500px; border: 2px dashed var(--metal-light);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary); font-size: 16px; letter-spacing: 2px;
+  text-align: center; line-height: 1.8; background: var(--bg-card);
+}
+
+/* ============================================
+   密码对话框
+   ============================================ */
+.password-modal .modal-content {
+  max-width: 380px; text-align: center;
+}
+.password-modal input {
+  margin-bottom: 16px;
+}
+
+/* ============================================
+   Toast 通知
+   ============================================ */
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-card); border: 1px solid var(--neon-purple);
+  box-shadow: var(--glow-purple); color: var(--text-primary);
+  padding: 12px 28px; font-size: 14px; letter-spacing: 1px;
+  z-index: 300; border-radius: 2px; animation: toastIn 0.4s ease, toastOut 0.4s 2.6s ease forwards;
+  pointer-events: none;
+}
+@keyframes toastIn  { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; transform: translateX(-50%) translateY(0); } to { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
+
+/* ============================================
+   响应式
+   ============================================ */
+@media (max-width: 600px) {
+  .nav-btn { padding: 8px 14px; font-size: 11px; letter-spacing: 1px; }
+  .hero-title { letter-spacing: 3px; }
+  .amount-display { font-size: 36px; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-value { font-size: 22px; }
+  th, td { padding: 8px 6px; font-size: 11px; }
+  .modal-content { padding: 20px; }
+  .btn { padding: 10px 20px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 粒子背景 -->
+<canvas id="particle-canvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- 主容器 -->
+<div class="app-container" id="app">
+
+  <!-- 导航栏 -->
+  <nav class="nav-bar" id="nav-bar">
+    <button class="nav-btn active" data-page="hero">主页</button>
+    <button class="nav-btn" data-page="register">报名</button>
+    <button class="nav-btn" data-page="payment">支付</button>
+    <button class="nav-btn" data-page="map">地图</button>
+    <button class="nav-btn" data-page="admin">后台</button>
+    <button class="nav-btn" data-page="safety">离场安全</button>
+  </nav>
+
+  <!-- ==================== 1. Hero 主页 ==================== -->
+  <section class="page-section active" id="page-hero">
+    <div class="hero-section" id="hero-click-area">
+      <h1 class="hero-title glitch" data-text="SOVIET DAWN · 废墟黎明">
+        SOVIET DAWN · 废墟黎明
+      </h1>
+      <p class="hero-subtitle">ABANDONED HOTEL · INDUSTRIAL PARTY</p>
+      <p class="hero-info">
+        日期：<span>2026.06.15 SATURDAY</span> &nbsp;|&nbsp;
+        时间：<span>21:00 - LATE</span><br>
+        地点：<span>城西废弃冶金宾馆 · 地下三层</span>
+      </p>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>已报名</span>
+          <span id="progress-count">0 / 100</span>
+        </div>
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="progress-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero 弹窗 -->
+    <div class="modal-overlay" id="hero-modal">
+      <div class="modal-content">
+        <button class="modal-close" id="hero-modal-close">&times;</button>
+        <h2>SOVIET DAWN · 废墟黎明</h2>
+        <h3>场地介绍</h3>
+        <p>城西废弃冶金宾馆，建于1978年，前身为苏联专家招待所。地下三层完整保留工业时期设备，管道纵横、混凝土裸露，是绝佳的工业派对场地。</p>
+        <h3>活动规则</h3>
+        <p>1. 报名费 ¥29.00，含一杯朝日啤酒。<br>2. 请携带身份证件，现场核验。<br>3. 场内禁止携带违禁品，禁止打架斗殴。<br>4. 离场时请务必在安全确认处签到。</p>
+        <h3>安全须知</h3>
+        <p>场地为废弃建筑，部分区域存在结构松动风险，请勿进入「禁区」标示区域。现场配备医疗急救人员和安保团队。如感不适请立即联系工作人员。</p>
+        <h3>DJ 阵容</h3>
+        <p>22:00 - 23:30 &nbsp; DJ GLITCHVOID (Industrial Techno)<br>23:30 - 01:00 &nbsp; DJ NEONWRAITH (Dark Synthwave)<br>01:00 - 03:00 &nbsp; DJ ACIDCYPHER (Hard Acid)<br>03:00 - LATE &nbsp; B2B JAM SESSION</p>
+        <p style="color:var(--neon-purple); margin-top:20px;">视觉设计：酸性赛博朋克 / VJ：NULLSTATE</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 报名页面 ==================== -->
+  <section class="page-section" id="page-register">
+    <div class="card">
+      <h2>[ 派对报名 ]</h2>
+      <div id="register-full-notice" style="display:none; text-align:center; color:var(--danger); font-size:18px; letter-spacing:2px; padding:20px;">
+        名额已满 · REGISTRATION CLOSED
+      </div>
+      <form id="register-form">
+        <div class="form-group">
+          <label>姓名 *</label>
+          <input type="text" class="form-input" id="reg-name" required placeholder="请输入真实姓名">
+        </div>
+        <div class="form-group">
+          <label>手机号 *</label>
+          <input type="tel" class="form-input" id="reg-phone" required placeholder="11位手机号">
+        </div>
+        <div class="form-group">
+          <label>身份证号（选填）</label>
+          <input type="text" class="form-input" id="reg-idcard" placeholder="18位身份证号">
+        </div>
+        <div class="form-group">
+          <label>紧急联系人 *</label>
+          <input type="text" class="form-input" id="reg-emergency-name" required placeholder="紧急联系人姓名">
+        </div>
+        <div class="form-group">
+          <label>紧急联系人电话 *</label>
+          <input type="tel" class="form-input" id="reg-emergency-phone" required placeholder="紧急联系人手机号">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">提交报名 · SUBMIT</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 支付页面 ==================== -->
+  <section class="page-section" id="page-payment">
+    <div class="card">
+      <h2>[ 支付确认 ]</h2>
+      <div class="amount-display">
+        <span class="currency">¥</span>29<span class="currency">.00</span>
+      </div>
+      <p class="amount-note">含一杯朝日啤酒 · 1 ASAHI BEER INCLUDED</p>
+      <div class="qr-placeholder">
+        请扫描收款码支付<br><small>（请将收款码PNG图片放入此处）</small>
+      </div>
+      <div class="form-group">
+        <label>上传付款截图</label>
+        <input type="file" class="form-input" id="payment-screenshot" accept="image/*" style="padding:10px;">
+        <img id="payment-preview" class="preview-img" style="display:none;" alt="付款截图预览">
+      </div>
+      <div class="form-group">
+        <label>交易单号（选填）</label>
+        <input type="text" class="form-input" id="payment-txn" placeholder="微信/支付宝交易单号">
+      </div>
+      <button class="btn btn-green btn-block" id="payment-submit-btn">提交支付凭证 · SUBMIT</button>
+      <p style="text-align:center;margin-top:12px;font-size:12px;color:var(--text-secondary);">
+        提交后状态为「待确认」，后台确认后即为报名成功
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 地图页面 ==================== -->
+  <section class="page-section" id="page-map">
+    <div class="card">
+      <h2>[ 场地地图 ]</h2>
+      <div class="map-placeholder">
+        地图占位 - 请替换为自绘PNG<br>
+        <small>MAP PLACEHOLDER · REPLACE WITH CUSTOM PNG</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 后台管理 ==================== -->
+  <section class="page-section" id="page-admin">
+    <div class="card">
+      <h2>[ 后台管理 · ADMIN PANEL ]</h2>
+      <div id="admin-locked" style="text-align:center;">
+        <p style="color:var(--text-secondary);margin-bottom:16px;">请输入管理密码以进入后台</p>
+        <input type="password" class="form-input" id="admin-password-input" placeholder="管理密码" style="max-width:300px;margin:0 auto 12px;display:block;">
+        <button class="btn btn-primary" id="admin-login-btn">解锁 · UNLOCK</button>
+      </div>
+      <div id="admin-panel" style="display:none;">
+
+        <!-- 统计面板 -->
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">报名总人数</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-paid">0</div>
+            <div class="stat-label">已支付</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-confirmed">0</div>
+            <div class="stat-label">已确认</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-safety">0</div>
+            <div class="stat-label">安全离场</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="stat-revenue">¥0</div>
+            <div class="stat-label">总收入</div>
+          </div>
+        </div>
+
+        <!-- 人数上限调整 -->
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap;">
+          <label style="color:var(--text-secondary);font-size:13px;letter-spacing:1px;">人数上限：</label>
+          <input type="number" class="form-input" id="max-capacity-input" style="width:100px;" min="1">
+          <button class="btn btn-primary btn-sm" id="save-capacity-btn">保存上限</button>
+          <button class="btn btn-pink btn-sm" id="change-password-btn">修改密码</button>
+          <button class="btn btn-green btn-sm" id="export-data-btn">导出数据 JSON</button>
+        </div>
+
+        <!-- 报名列表 -->
+        <div class="table-wrap">
+          <table id="admin-table">
+            <thead>
+              <tr>
+                <th>#</th><th>姓名</th><th>手机</th><th>支付状态</th>
+                <th>金额</th><th>签到时间</th><th>截图</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 修改密码弹窗 -->
+    <div class="modal-overlay password-modal" id="change-password-modal">
+      <div class="modal-content">
+        <button class="modal-close" id="change-password-close">&times;</button>
+        <h2>修改管理密码</h2>
+        <input type="password" class="form-input" id="old-password" placeholder="当前密码">
+        <input type="password" class="form-input" id="new-password" placeholder="新密码">
+        <button class="btn btn-primary btn-block" id="save-password-btn">保存新密码</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. 离场安全确认 ==================== -->
+  <section class="page-section" id="page-safety">
+    <div class="card">
+      <h2>[ 离场安全确认 · SAFETY CHECK ]</h2>
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="safety-checked">0</div>
+          <div class="stat-label">已安全离场</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="safety-total">0</div>
+          <div class="stat-label">总人数</div>
+        </div>
+      </div>
+      <!-- 安全确认需密码 -->
+      <div id="safety-locked" style="text-align:center;">
+        <p style="color:var(--text-secondary);margin-bottom:16px;">请输入管理密码</p>
+        <input type="password" class="form-input" id="safety-password-input" placeholder="管理密码" style="max-width:300px;margin:0 auto 12px;display:block;">
+        <button class="btn btn-primary" id="safety-login-btn">解锁</button>
+      </div>
+      <div id="safety-panel" style="display:none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>姓名</th><th>手机</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody id="safety-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /app-container -->
+
+<script>
+/* ============================================
+   ============  全局数据管理  ================
+   ============================================ */
+const STORAGE_KEY = 'soviet_dawn_party';
+const DEFAULT_DATA = {
+  maxCapacity: 100,
+  adminPassword: 'admin123',
+  registrations: [],       // { id, name, phone, idCard, emergencyName, emergencyPhone, regTime }
+  payments: {},            // { [regId]: { screenshotDataUrl, txnId, status:'pending'|'confirmed'|'rejected', payTime } }
+  safetyChecked: {}        // { [regId]: true }
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+let DATA = loadData();
+function persist() { saveData(DATA); }
+
+/* ============================================
+   ============  Toast 通知  ==================
+   ============================================ */
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ============================================
+   ============  粒子背景 Canvas  =============
+   ============================================ */
+(function initParticles() {
+  const cvs = document.getElementById('particle-canvas');
+  const ctx = cvs.getContext('2d');
+  let w, h;
+  const particles = [];
+  const COUNT = 80;
+
+  function resize() {
+    w = cvs.width  = window.innerWidth;
+    h = cvs.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < COUNT; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: (Math.random() - 0.5) * 0.8,
+      r: Math.random() * 2 + 0.5,
+      alpha: Math.random() * 0.6 + 0.2,
+      color: ['#c44dff','#a855f7','#39ff14','#ff2d95'][Math.floor(Math.random()*4)]
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // 连线
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(196,77,255,' + (1 - dist/120)*0.15 + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================
+   ============  页面导航  ====================
+   ============================================ */
+function navigateTo(pageName) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + pageName);
+  if (page) page.classList.add('active');
+  const navBtn = document.querySelector('[data-page="'+pageName+'"]');
+  if (navBtn) navBtn.classList.add('active');
+
+  // 进入对应页面时刷新数据
+  if (pageName === 'admin') renderAdmin();
+  if (pageName === 'safety') renderSafety();
+  if (pageName === 'payment') renderPayment();
+  if (pageName === 'register') renderRegister();
+  updateProgress();
+}
+
+document.getElementById('nav-bar').addEventListener('click', function(e) {
+  if (e.target.classList.contains('nav-btn')) {
+    const page = e.target.dataset.page;
+    navigateTo(page);
+  }
+});
+
+/* ============================================
+   ============  Hero Modal  ==================
+   ============================================ */
+(function() {
+  const heroArea = document.getElementById('hero-click-area');
+  const modal = document.getElementById('hero-modal');
+  const closeBtn = document.getElementById('hero-modal-close');
+  heroArea.addEventListener('click', () => modal.classList.add('active'));
+  closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) modal.classList.remove('active');
+  });
+})();
+
+/* ============================================
+   ============  进度条更新  ==================
+   ============================================ */
+function updateProgress() {
+  const total = DATA.registrations.length;
+  const max = DATA.maxCapacity;
+  const pct = Math.min(100, (total / max) * 100);
+  document.getElementById('progress-count').textContent = total + ' / ' + max;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+/* ============================================
+   ============  报名逻辑  ====================
+   ============================================ */
+function renderRegister() {
+  const form = document.getElementById('register-form');
+  const btn = document.getElementById('register-submit-btn');
+  const notice = document.getElementById('register-full-notice');
+  if (DATA.registrations.length >= DATA.maxCapacity) {
+    form.style.display = 'none';
+    btn.style.display = 'none';
+    notice.style.display = 'block';
+  } else {
+    form.style.display = '';
+    btn.style.display = '';
+    notice.style.display = 'none';
+  }
+}
+
+document.getElementById('register-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (DATA.registrations.length >= DATA.maxCapacity) {
+    showToast('名额已满，无法继续报名');
+    return;
+  }
+
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const idCard = document.getElementById('reg-idcard').value.trim();
+  const emName = document.getElementById('reg-emergency-name').value.trim();
+  const emPhone = document.getElementById('reg-emergency-phone').value.trim();
+
+  if (!name || !phone || !emName || !emPhone) {
+    showToast('请填写所有必填项');
+    return;
+  }
+  if (!/^\d{11}$/.test(phone)) {
+    showToast('手机号格式不正确');
+    return;
+  }
+  if (idCard && idCard.length !== 18) {
+    showToast('身份证号应为18位');
+    return;
+  }
+  if (!/^\d{11}$/.test(emPhone)) {
+    showToast('紧急联系人电话格式不正确');
+    return;
+  }
+
+  // 检查手机号是否重复报名
+  if (DATA.registrations.some(r => r.phone === phone)) {
+    showToast('该手机号已报名');
+    return;
+  }
+
+  const reg = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    name, phone, idCard, emergencyName: emName, emergencyPhone: emPhone,
+    regTime: new Date().toISOString()
+  };
+  DATA.registrations.push(reg);
+  persist();
+  updateProgress();
+  renderRegister();
+  showToast('报名成功！请前往支付页面完成支付');
+  document.getElementById('register-form').reset();
+  navigateTo('payment');
+});
+
+/* ============================================
+   ============  支付逻辑  ====================
+   ============================================ */
+let paymentPreviewDataUrl = null;
+
+document.getElementById('payment-screenshot').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    paymentPreviewDataUrl = ev.target.result;
+    const img = document.getElementById('payment-preview');
+    img.src = paymentPreviewDataUrl;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+function renderPayment() {
+  // 重置支付表单状态
+  document.getElementById('payment-preview').style.display = 'none';
+  document.getElementById('payment-txn').value = '';
+  document.getElementById('payment-screenshot').value = '';
+  paymentPreviewDataUrl = null;
+}
+
+document.getElementById('payment-submit-btn').addEventListener('click', function() {
+  if (DATA.registrations.length === 0) {
+    showToast('请先完成报名');
+    return;
+  }
+  // 取最近一次报名作为支付对象（简化处理：实际环境中需要关联）
+  const lastReg = DATA.registrations[DATA.registrations.length - 1];
+  const txnId = document.getElementById('payment-txn').value.trim();
+
+  const existing = DATA.payments[lastReg.id];
+  if (existing && existing.status === 'confirmed') {
+    showToast('该报名已确认，无需重复提交');
+    return;
+  }
+
+  DATA.payments[lastReg.id] = {
+    screenshotDataUrl: paymentPreviewDataUrl || '',
+    txnId: txnId,
+    status: 'pending',
+    payTime: new Date().toISOString()
+  };
+  persist();
+  showToast('支付凭证已提交，等待后台确认');
+  document.getElementById('payment-preview').style.display = 'none';
+  document.getElementById('payment-txn').value = '';
+  document.getElementById('payment-screenshot').value = '';
+  paymentPreviewDataUrl = null;
+  updateProgress();
+});
+
+/* ============================================
+   ============  后台管理逻辑  ================
+   ============================================ */
+let adminUnlocked = false;
+let safetyUnlocked = false;
+
+function renderAdmin() {
+  if (!adminUnlocked) {
+    document.getElementById('admin-locked').style.display = '';
+    document.getElementById('admin-panel').style.display = 'none';
+    return;
+  }
+  document.getElementById('admin-locked').style.display = 'none';
+  document.getElementById('admin-panel').style.display = '';
+
+  // 统计
+  const total = DATA.registrations.length;
+  const paidCount = Object.keys(DATA.payments).length;
+  const confirmedCount = Object.values(DATA.payments).filter(p => p.status === 'confirmed').length;
+  const safetyCount = Object.keys(DATA.safetyChecked).length;
+  const revenue = confirmedCount * 29;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-paid').textContent = paidCount;
+  document.getElementById('stat-confirmed').textContent = confirmedCount;
+  document.getElementById('stat-safety').textContent = safetyCount;
+  document.getElementById('stat-revenue').textContent = '¥' + revenue;
+  document.getElementById('max-capacity-input').value = DATA.maxCapacity;
+
+  // 表格
+  const tbody = document.getElementById('admin-table-body');
+  tbody.innerHTML = '';
+  DATA.registrations.forEach((r, idx) => {
+    const pay = DATA.payments[r.id];
+    const payStatus = pay ? pay.status : '未支付';
+    const payAmount = (pay && pay.status === 'confirmed') ? '¥29' : '-';
+    const regTime = new Date(r.regTime);
+    const timeStr = `${regTime.getFullYear()}-${String(regTime.getMonth()+1).padStart(2,'0')}-${String(regTime.getDate()).padStart(2,'0')} ${String(regTime.getHours()).padStart(2,'0')}:${String(regTime.getMinutes()).padStart(2,'0')}`;
+
+    let statusClass = '';
+    let statusText = payStatus;
+    if (payStatus === 'pending') { statusClass = 'status-pending'; statusText = '待确认'; }
+    else if (payStatus === 'confirmed') { statusClass = 'status-confirmed'; statusText = '已确认'; }
+    else if (payStatus === 'rejected') { statusClass = 'status-rejected'; statusText = '已拒绝'; }
+    else { statusText = '未支付'; }
+
+    const actionBtns = [];
+    if (pay && pay.status === 'pending') {
+      actionBtns.push(`<button class="btn btn-green btn-sm" onclick="confirmPayment('${r.id}')" style="margin-right:4px;">确认</button>`);
+      actionBtns.push(`<button class="btn btn-danger btn-sm" onclick="rejectPayment('${r.id}')">拒绝</button>`);
+    }
+    if (pay && pay.screenshotDataUrl) {
+      actionBtns.push(`<button class="btn btn-sm" style="border-color:var(--neon-purple);color:var(--neon-purple);margin-left:4px;" onclick="viewScreenshot('${r.id}')">截图</button>`);
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${r.name}</td>
+      <td>${r.phone}</td>
+      <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+      <td>${payAmount}</td>
+      <td>${timeStr}</td>
+      <td>${pay && pay.screenshotDataUrl ? '<span style="color:var(--electric-green);">已有</span>' : '-'}</td>
+      <td>${actionBtns.join('')}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('admin-login-btn').addEventListener('click', function() {
+  const pw = document.getElementById('admin-password-input').value;
+  if (pw === DATA.adminPassword) {
+    adminUnlocked = true;
+    document.getElementById('admin-locked').style.display = 'none';
+    document.getElementById('admin-panel').style.display = '';
+    renderAdmin();
+  } else {
+    showToast('密码错误');
+  }
+});
+
+document.getElementById('save-capacity-btn').addEventListener('click', function() {
+  const val = parseInt(document.getElementById('max-capacity-input').value);
+  if (isNaN(val) || val < 1) { showToast('请输入有效人数'); return; }
+  DATA.maxCapacity = val;
+  persist();
+  updateProgress();
+  renderRegister();
+  showToast('人数上限已更新为 ' + val);
+});
+
+document.getElementById('export-data-btn').addEventListener('click', function() {
+  const json = JSON.stringify(DATA, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'soviet_dawn_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出');
+});
+
+/* 支付确认/拒绝 */
+window.confirmPayment = function(regId) {
+  if (DATA.payments[regId]) {
+    DATA.payments[regId].status = 'confirmed';
+    persist();
+    renderAdmin();
+    updateProgress();
+    showToast('已确认支付');
+  }
+};
+window.rejectPayment = function(regId) {
+  if (DATA.payments[regId]) {
+    DATA.payments[regId].status = 'rejected';
+    persist();
+    renderAdmin();
+    showToast('已拒绝支付');
+  }
+};
+window.viewScreenshot = function(regId) {
+  const pay = DATA.payments[regId];
+  if (pay && pay.screenshotDataUrl) {
+    const win = window.open('', '_blank');
+    win.document.write('<img src="'+pay.screenshotDataUrl+'" style="max-width:100%;">');
+  }
+};
+
+/* 修改密码 */
+(function() {
+  const modal = document.getElementById('change-password-modal');
+  document.getElementById('change-password-btn').addEventListener('click', () => modal.classList.add('active'));
+  document.getElementById('change-password-close').addEventListener('click', () => modal.classList.remove('active'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+  document.getElementById('save-password-btn').addEventListener('click', function() {
+    const old = document.getElementById('old-password').value;
+    const np = document.getElementById('new-password').value;
+    if (old !== DATA.adminPassword) { showToast('当前密码错误'); return; }
+    if (!np || np.length < 3) { showToast('新密码至少3位'); return; }
+    DATA.adminPassword = np;
+    persist();
+    modal.classList.remove('active');
+    showToast('密码修改成功');
+  });
+})();
+
+/* ============================================
+   ============  离场安全确认  ================
+   ============================================ */
+function renderSafety() {
+  if (!safetyUnlocked) {
+    document.getElementById('safety-locked').style.display = '';
+    document.getElementById('safety-panel').style.display = 'none';
+    return;
+  }
+  document.getElementById('safety-locked').style.display = 'none';
+  document.getElementById('safety-panel').style.display = '';
+
+  const total = DATA.registrations.length;
+  const checkedCount = Object.keys(DATA.safetyChecked).length;
+  document.getElementById('safety-checked').textContent = checkedCount;
+  document.getElementById('safety-total').textContent = total;
+
+  const tbody = document.getElementById('safety-table-body');
+  tbody.innerHTML = '';
+  DATA.registrations.forEach((r, idx) => {
+    const isSafe = DATA.safetyChecked[r.id];
+    const tr = document.createElement('tr');
+    if (!isSafe) tr.classList.add('row-danger');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${r.name}</td>
+      <td>${r.phone}</td>
+      <td>${isSafe ? '<span class="status-badge status-safety">已安全离场</span>' : '<span style="color:var(--danger);">未离场</span>'}</td>
+      <td>${!isSafe ? `<button class="btn btn-green btn-sm" onclick="markSafety('${r.id}')">安全离场</button>` : '-'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('safety-login-btn').addEventListener('click', function() {
+  const pw = document.getElementById('safety-password-input').value;
+  if (pw === DATA.adminPassword) {
+    safetyUnlocked = true;
+    document.getElementById('safety-locked').style.display = 'none';
+    document.getElementById('safety-panel').style.display = '';
+    renderSafety();
+  } else {
+    showToast('密码错误');
+  }
+});
+
+window.markSafety = function(regId) {
+  if (!confirm('确认标记该人员已安全离场？')) return;
+  DATA.safetyChecked[regId] = true;
+  persist();
+  renderSafety();
+  renderAdmin();
+  showToast('已标记为安全离场');
+};
+
+/* ============================================
+   ============  初始化  ======================
+   ============================================ */
+function init() {
+  updateProgress();
+  renderRegister();
+}
+init();
+</script>
+
+</body>
+</html>
